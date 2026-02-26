@@ -8,6 +8,19 @@ import * as readline from "node:readline";
 import { execSync, spawn } from "node:child_process";
 import { PORTLESS_HEADER } from "./proxy.js";
 
+const maybeEnvOverride = (envVarName: string, fallback: number): number => {
+  const envVar = process.env[envVarName];
+  if (!envVar) {
+    return fallback;
+  }
+
+  const res = parseInt(envVar, 10);
+  if (Number.isNaN(res)) {
+    throw new Error(`${envVarName}='${envVar}' invalid: not a number`);
+  }!
+  return res;
+};
+
 // ---------------------------------------------------------------------------
 // Constants
 // ---------------------------------------------------------------------------
@@ -25,10 +38,10 @@ export const SYSTEM_STATE_DIR = "/tmp/portless";
 export const USER_STATE_DIR = path.join(os.homedir(), ".portless");
 
 /** Minimum app port when finding a free port. */
-const MIN_APP_PORT = 4000;
+const MIN_APP_PORT = maybeEnvOverride("PORTLESS_MIN_APP_PORT", 4000);
 
 /** Maximum app port when finding a free port. */
-const MAX_APP_PORT = 4999;
+const MAX_APP_PORT = maybeEnvOverride("PORTLESS_MAX_APP_PORT", 4999);
 
 /** Number of random port attempts before sequential scan. */
 const RANDOM_PORT_ATTEMPTS = 50;
